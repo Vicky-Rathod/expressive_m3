@@ -1,0 +1,32 @@
+name: expressive_m3
+description: >-
+  Material 3 Expressive design tokens, motion and widgets for Flutter — a
+  shape-morphing loading indicator, pull-to-refresh, wavy progress gauge, spring
+  transitions, expressive shapes and the full M3 type/shape/spacing scales.
+version: 0.2.0
+repository: https://github.com/Vicky-Rathod/expressive_m3
+issue_tracker: https://github.com/Vicky-Rathod/expressive_m3/issues
+
+topics:
+  - material-design
+  - material-3
+  - animations
+  - ui
+  - widgets
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  animations: ^2.0.11
+  material_new_shapes: ^1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
