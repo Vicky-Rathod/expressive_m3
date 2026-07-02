@@ -57,24 +57,62 @@ void main() {
       ),
     );
 
+    // Idle: the indicator is not in the tree at all.
+    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
+
     await tester.fling(find.byType(ListView), const Offset(0, 300), 1000);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
     expect(refreshed, isTrue);
     expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
-    expect(
-      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      1.0,
-    );
 
     completer.complete();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(
-      tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
-      0.0,
+    // Fully retracted once the refresh future completes.
+    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
+  });
+
+  testWidgets('indicator is revealed progressively while dragging', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(onRefresh: () async {}));
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(ListView)),
     );
+    // Well short of the 120px trigger distance, but past touch slop.
+    await gesture.moveBy(const Offset(0, 60));
+    await tester.pump();
+
+    expect(find.byType(ExpressiveLoadingIndicator), findsOneWidget);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a pull short of triggerDistance cancels without refreshing', (
+    tester,
+  ) async {
+    var refreshed = false;
+    await tester.pumpWidget(
+      host(
+        onRefresh: () async {
+          refreshed = true;
+        },
+      ),
+    );
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(ListView)),
+    );
+    await gesture.moveBy(const Offset(0, 60));
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(refreshed, isFalse);
+    expect(find.byType(ExpressiveLoadingIndicator), findsNothing);
   });
 }
